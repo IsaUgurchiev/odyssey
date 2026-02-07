@@ -1,0 +1,305 @@
+// Состояние приложения
+let currentRound = 0;
+let currentWorks = [];
+let checked = false;
+let totalScore = 0;
+let currentStreak = 0;
+let username = "";
+
+// Элементы DOM
+const entryScreen = document.getElementById('entryScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultsScreen = document.getElementById('resultsScreen');
+const finalScreen = document.getElementById('finalScreen');
+
+const usernameInput = document.getElementById('usernameInput');
+const startBtn = document.getElementById('startBtn');
+const playerNameHeader = document.getElementById('playerNameHeader');
+const currentRoundDisplay = document.getElementById('currentRound');
+const totalRoundsDisplay = document.getElementById('totalRoundsDisplay');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const progressBar = document.getElementById('progressBar');
+const progressPercent = document.getElementById('progressPercent');
+const roundTitle = document.getElementById('roundTitle');
+const cardsContainer = document.getElementById('cardsContainer');
+const checkBtn = document.getElementById('checkBtn');
+const nextRoundBtn = document.getElementById('nextRoundBtn');
+const playAgainBtn = document.getElementById('playAgainBtn');
+
+const restartBtn = document.getElementById('restartBtn');
+const restartModal = document.getElementById('restartModal');
+const cancelRestartBtn = document.getElementById('cancelRestartBtn');
+const confirmRestartBtn = document.getElementById('confirmRestartBtn');
+
+
+// Инициализация
+function init() {
+    totalRoundsDisplay.textContent = rounds.length;
+
+    const savedUsername = localStorage.getItem('username');
+    if (savedUsername) {
+        username = savedUsername;
+        startQuiz();
+    } else {
+        showEntryScreen();
+    }
+}
+
+// Показать экран входа
+function showEntryScreen() {
+    entryScreen.classList.remove('hidden');
+    quizScreen.classList.add('hidden');
+    resultsScreen.classList.add('hidden');
+    finalScreen.classList.add('hidden');
+    usernameInput.focus();
+}
+
+// Начать квиз
+function startQuiz() {
+    entryScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    playerNameHeader.textContent = username;
+    loadRound(currentRound);
+}
+
+// Загрузить раунд
+function loadRound(roundIndex) {
+    if (roundIndex >= rounds.length) {
+        showFinalScreen();
+        return;
+    }
+
+    currentRound = roundIndex;
+    currentRoundDisplay.textContent = roundIndex + 1;
+    scoreDisplay.textContent = totalScore;
+    roundTitle.textContent = rounds[roundIndex].title;
+
+    // Рассчитать прогресс
+    const totalWorks = rounds.reduce((sum, round) => sum + round.works.length, 0);
+    const completedWorks = rounds.slice(0, roundIndex).reduce((sum, round) => sum + round.works.length, 0);
+    const progress = (completedWorks / totalWorks) * 100;
+    progressBar.style.width = progress + '%';
+    progressPercent.textContent = Math.round(progress) + '% Завершено';
+
+    currentWorks = [...rounds[roundIndex].works];
+    shuffleArray(currentWorks);
+
+    checked = false;
+
+    resultsScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+
+    renderCards();
+}
+
+// Перемешать массив
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+// Отрисовать карточки
+function renderCards() {
+    cardsContainer.innerHTML = '';
+
+    currentWorks.forEach((work, index) => {
+        const card = document.createElement('div');
+        card.className = 'group flex items-center bg-white dark:bg-slate-800 p-4 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 hover:border-primary/50 transition-colors';
+        card.id = `card-${index}`;
+
+        card.innerHTML = `
+<div class="bg-slate-100 dark:bg-slate-700 rounded-lg size-16 flex-shrink-0 overflow-hidden">
+    <img class="w-full h-full object-cover" src="${work.image}" alt="${work.title}" onerror="this.parentElement.innerHTML='<span class=\\'material-symbols-outlined text-slate-400\\'>menu_book</span>'"/>
+    </div>
+<div class="flex-1 ml-4">
+    <h3 class="font-bold text-slate-900 dark:text-white text-base md:text-lg">${work.title}</h3>
+    <p class="text-slate-500 dark:text-slate-400 text-sm italic">${work.author}</p>
+</div>
+<div class="flex flex-col gap-1 ml-4">
+    <button onclick="moveUp(${index})" class="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all ${index === 0 ? 'opacity-30 cursor-not-allowed' : ''}" ${index === 0 ? 'disabled' : ''}>
+        <span class="material-symbols-outlined">expand_less</span>
+    </button>
+    <button onclick="moveDown(${index})" class="p-2 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-all ${index === currentWorks.length - 1 ? 'opacity-30 cursor-not-allowed' : ''}" ${index === currentWorks.length - 1 ? 'disabled' : ''}>
+        <span class="material-symbols-outlined">expand_more</span>
+    </button>
+</div>
+    `;
+
+        cardsContainer.appendChild(card);
+    });
+}
+
+// Переместить вверх
+function moveUp(index) {
+    if (index === 0 || checked) return;
+    [currentWorks[index], currentWorks[index - 1]] = [currentWorks[index - 1], currentWorks[index]];
+    renderCards();
+}
+
+// Переместить вниз
+function moveDown(index) {
+    if (index === currentWorks.length - 1 || checked) return;
+    [currentWorks[index], currentWorks[index + 1]] = [currentWorks[index + 1], currentWorks[index]];
+    renderCards();
+}
+
+// Проверить ответ
+function checkAnswer() {
+    if (checked) return;
+
+    checked = true;
+
+    const correctWorks = [...rounds[currentRound].works].sort((a, b) => a.sortYear - b.sortYear);
+
+    let correctCount = 0;
+    const userAnswers = [];
+
+    currentWorks.forEach((work, index) => {
+        const isCorrect = work.title === correctWorks[index].title;
+        if (isCorrect) correctCount++;
+        userAnswers.push({ work, isCorrect });
+    });
+
+    // Рассчитать баллы за этот раунд
+    const pointsPerAnswer = 5 + currentStreak;
+    const roundScore = correctCount * pointsPerAnswer;
+    totalScore += roundScore;
+
+    // Обновить стрик
+    const isPerfectRound = correctCount === currentWorks.length;
+    if (isPerfectRound) {
+        currentStreak++;
+    } else {
+        currentStreak = 0;
+    }
+
+    scoreDisplay.textContent = totalScore;
+
+    showResultsScreen(correctCount, userAnswers, correctWorks, roundScore);
+}
+
+// Показать экран результатов
+function showResultsScreen(correctCount, userAnswers, correctWorks, roundScore) {
+    quizScreen.classList.add('hidden');
+    resultsScreen.classList.remove('hidden');
+
+    document.getElementById('resultTitle').textContent = `${correctCount} из ${currentWorks.length} верно`;
+
+    const feedbackCards = document.getElementById('feedbackCards');
+    feedbackCards.innerHTML = '';
+
+    userAnswers.forEach(({ work, isCorrect }) => {
+        const cardClass = isCorrect ? 'bg-success-bg dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900/50' : 'bg-error-bg dark:bg-rose-950/40 border-rose-200 dark:border-rose-900/50';
+        const textClass = isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
+        const titleClass = isCorrect ? 'text-emerald-900 dark:text-emerald-100' : 'text-rose-900 dark:text-rose-100';
+        const subtitleClass = isCorrect ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300';
+        const iconClass = isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+        const icon = isCorrect ? 'check_circle' : 'cancel';
+        const label = isCorrect ? 'Верная позиция' : 'Неверная позиция';
+
+        feedbackCards.innerHTML += `
+<div class="flex items-center gap-4 p-4 rounded-xl ${cardClass} border">
+    <div class="w-16 h-20 bg-slate-200 dark:bg-slate-700 rounded shadow-sm shrink-0 overflow-hidden">
+    <img class="w-full h-full object-cover" src="${work.image}" alt="${work.title}" onerror="this.parentElement.innerHTML='<div class=\\'flex items-center justify-center h-full\\'><span class=\\'material-symbols-outlined text-slate-400\\'>menu_book</span></div>'"/>
+    </div>
+<div class="flex flex-col grow">
+    <div class="flex justify-between items-start">
+        <p class="text-[10px] font-bold uppercase tracking-wider ${textClass}">${label}</p>
+        <span class="material-symbols-outlined ${iconClass} text-sm">${icon}</span>
+    </div>
+    <p class="${titleClass} text-base font-bold leading-tight">${work.title}</p>
+    <p class="${subtitleClass} text-xs">${work.author}</p>
+</div>
+</div>
+`;
+    });
+
+    const timelineContainer = document.getElementById('timelineContainer');
+    timelineContainer.innerHTML = '<div class="timeline-line opacity-30"></div>';
+
+    correctWorks.forEach(work => {
+        timelineContainer.innerHTML += `
+<div class="relative flex items-center gap-4">
+    <div class="absolute -left-[30px] size-5 rounded-full bg-primary border-4 border-background-light dark:border-background-dark z-10"></div>
+<div class="bg-white dark:bg-slate-800 p-3 rounded-lg border border-slate-200 dark:border-slate-700 shadow-sm grow flex justify-between items-center">
+    <div>
+        <p class="text-xs font-bold text-primary">${work.sortYear}</p>
+        <p class="text-sm font-semibold">${work.title}</p>
+    </div>
+    <span class="material-symbols-outlined text-slate-400 text-sm">schedule</span>
+</div>
+</div>
+`;
+    });
+}
+
+// Рестарт
+function restart() {
+    restartModal.classList.remove('hidden');
+}
+
+// Следующий раунд
+function nextRound() {
+    loadRound(currentRound + 1);
+}
+
+// Показать финальный экран
+function showFinalScreen() {
+    quizScreen.classList.add('hidden');
+    resultsScreen.classList.add('hidden');
+    finalScreen.classList.remove('hidden');
+
+    document.getElementById('finalPlayerNameHeader').textContent = username;
+    document.getElementById('finalCongrats').textContent = `Отличная работа, ${username}!`;
+    document.getElementById('finalScoreDisplay').textContent = totalScore;
+}
+
+// Начать заново
+function playAgain() {
+    currentRound = 0;
+    totalScore = 0;
+    currentStreak = 0;
+    loadRound(currentRound);
+}
+
+// События
+startBtn.addEventListener('click', () => {
+    const name = usernameInput.value.trim();
+    if (name) {
+        username = name;
+        localStorage.setItem('username', username);
+        startQuiz();
+    } else {
+        alert('Пожалуйста, введите ваше имя');
+    }
+});
+
+usernameInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') startBtn.click();
+});
+
+checkBtn.addEventListener('click', checkAnswer);
+restartBtn.addEventListener('click', restart);
+nextRoundBtn.addEventListener('click', nextRound);
+playAgainBtn.addEventListener('click', playAgain);
+
+cancelRestartBtn.addEventListener('click', () => {
+    restartModal.classList.add('hidden');
+});
+
+confirmRestartBtn.addEventListener('click', () => {
+    localStorage.clear();
+
+    currentRound = 0;
+    totalScore = 0;
+    currentStreak = 0;
+    username = "";
+
+    restartModal.classList.add('hidden');
+    showEntryScreen();
+});
+
+// Запуск
+init();
