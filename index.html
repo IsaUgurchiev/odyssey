@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Хронология литературы</title>
+    <title>Odyssey</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -71,7 +71,7 @@
         <header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-6 py-3 lg:px-40 opacity-50 pointer-events-none">
             <div class="flex items-center gap-4 text-slate-900 dark:text-slate-100">
                 <div class="size-6 text-primary">
-                    <span class="material-symbols-outlined text-3xl">auto_stories</span>
+                    <span class="material-symbols-outlined text-3xl mt-[5px]">auto_stories</span>
                 </div>
                 <h2 class="text-lg font-bold leading-tight tracking-[-0.015em] font-serif">Literature Timeline</h2>
             </div>
@@ -85,7 +85,7 @@
                         <span class="material-symbols-outlined text-primary text-4xl">history_edu</span>
                     </div>
                     <h1 class="text-slate-900 dark:text-white text-3xl md:text-4xl font-serif font-bold mb-3">
-                        Хронология литературы
+                        Odyssey
                     </h1>
                     <p class="text-slate-600 dark:text-slate-400 text-base font-normal leading-relaxed mb-8">
                         Проверьте свои знания, расположив классические произведения в порядке их создания.
@@ -130,18 +130,37 @@
         <div class="max-w-4xl mx-auto flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="text-primary">
-                    <span class="material-symbols-outlined text-3xl">auto_stories</span>
+                    <span class="material-symbols-outlined text-3xl mt-[5px]">auto_stories</span>
                 </div>
-                <h1 class="text-lg font-bold tracking-tight">Хронология литературы</h1>
+                <h1 class="text-lg font-bold tracking-tight">Odyssey</h1>
             </div>
             <div class="flex items-center gap-4">
-                <div class="hidden sm:flex flex-col items-end mr-2">
-                    <span class="text-xs text-slate-500 font-medium">Игрок</span>
-                    <span id="playerNameHeader" class="text-sm font-bold"></span>
+                <!-- Элементы таймера и страйка -->
+                <div class="hidden sm:flex items-center gap-6">
+                    <div class="flex flex-col items-end">
+                        <span class="text-xs text-slate-500 font-medium">Игрок</span>
+                        <span id="playerNameHeader" class="text-sm font-bold"></span>
+                    </div>
+
+                    <div class="h-8 w-[1px] bg-slate-200 dark:bg-slate-700"></div>
+
+                    <div class="flex flex-col items-end">
+                        <div class="flex items-center gap-1 bg-orange-500/20 text-orange-400 px-3 py-1 rounded-full text-sm font-bold">
+                            <span class="material-symbols-outlined text-sm">local_fire_department</span>
+                            <span id="streakDisplay">0</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col items-end">
+                        <span class="text-xs text-slate-500 font-medium uppercase tracking-widest">Время</span>
+                        <span id="timerDisplay" class="text-sm font-bold">00:00</span>
+                    </div>
                 </div>
-                <button id="restartBtn" class="flex items-center gap-2 px-4 py-2 border-2 border-slate-300 dark:border-slate-600 rounded-lg text-slate-600 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-all">
-                    <span class="material-symbols-outlined text-xl">refresh</span>
-                    <span class="hidden sm:inline">Рестарт</span>
+
+
+                <button id="restartBtn" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-2xl text-sm font-bold shadow-sm hover:brightness-110 active:scale-95 transition-all">
+                    <span class="material-symbols-outlined text-[18px]">replay</span>
+                    <span>Рестарт</span>
                 </button>
             </div>
         </div>
@@ -197,9 +216,9 @@
             <header class="w-full max-w-[500px] flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-6 py-4">
                 <div class="flex items-center gap-3">
                     <div class="text-primary">
-                        <span class="material-symbols-outlined text-3xl">auto_stories</span>
+                        <span class="material-symbols-outlined text-3xl mt-[5px]">auto_stories</span>
                     </div>
-                    <h2 class="text-lg font-bold leading-tight tracking-tight">Хронология литературы</h2>
+                    <h2 class="text-lg font-bold leading-tight tracking-tight">Odyssey</h2>
                 </div>
             </header>
 
@@ -240,9 +259,9 @@
             <header class="flex w-full max-w-[960px] items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 px-6 py-4 md:px-10">
                 <div class="flex items-center gap-3">
                     <div class="text-primary flex items-center justify-center">
-                        <span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1">auto_stories</span>
+                        <span class="material-symbols-outlined text-3xl mt-[5px]" style="font-variation-settings: 'FILL' 1">auto_stories</span>
                     </div>
-                    <h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight">Хронология литературы</h2>
+                    <h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight">Odyssey</h2>
                 </div>
                 <div class="flex items-center gap-4">
                     <span id="finalPlayerNameHeader" class="font-medium"></span>
@@ -272,6 +291,20 @@
                     </div>
 
                     <div class="p-6">
+                        <!-- Статистика времени и точности -->
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="bg-background-light dark:bg-slate-800 p-4 rounded-lg flex flex-col items-center gap-1">
+                                <span class="material-symbols-outlined text-green-500">check_circle</span>
+                                <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">Точность</span>
+                                <span id="finalAccuracy" class="font-bold text-lg">0%</span>
+                            </div>
+                            <div class="bg-background-light dark:bg-slate-800 p-4 rounded-lg flex flex-col items-center gap-1">
+                                <span class="material-symbols-outlined text-orange-400">timer</span>
+                                <span class="text-xs text-slate-600 dark:text-slate-400 font-medium">Время</span>
+                                <span id="finalTime" class="font-bold text-lg">00:00</span>
+                            </div>
+                        </div>
+
                         <div class="flex items-center gap-4 p-4 bg-primary/5 dark:bg-primary/10 rounded-lg border border-primary/20">
                             <div class="flex-shrink-0 size-12 rounded-full bg-primary flex items-center justify-center">
                                 <span class="material-symbols-outlined text-white" style="font-variation-settings: 'FILL' 1">workspace_premium</span>
@@ -289,53 +322,176 @@
                         <span class="material-symbols-outlined">replay</span>
                         Играть снова
                     </button>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <button id="shareResultsBtnFinal" class="flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 py-3 px-4 rounded-xl font-medium transition-colors">
+                            <span class="material-symbols-outlined text-primary text-xl">share</span>
+                            Поделиться
+                        </button>
+                        <button id="viewTimelineBtn" class="flex items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 py-3 px-4 rounded-xl font-medium transition-colors">
+                            <span class="material-symbols-outlined text-primary text-xl">timeline</span>
+                            Таймлайн
+                        </button>
+                    </div>
                 </div>
 
                 <footer class="mt-12 text-center">
-                    <p class="text-slate-600 dark:text-slate-500 italic text-sm px-8">
-                        "Комната без книг подобна телу без души."
+                    <p id="finalQuoteText" class="text-slate-600 dark:text-slate-500 italic text-sm px-8">
+                        <!-- Текст цитаты будет здесь -->
                     </p>
-                    <p class="text-slate-600 dark:text-slate-500 text-xs mt-1">— Марк Туллий Цицерон</p>
+                    <p id="finalQuoteAuthor" class="text-slate-600 dark:text-slate-500 text-xs mt-1">
+                        <!-- Автор цитаты будет здесь -->
+                    </p>
                 </footer>
             </main>
         </div>
     </div>
 </div>
 
-<!-- Модалка рестарта -->
-<div id="restartModal" class="fixed inset-0 z-50 hidden">
-    <div class="fixed inset-0 modal-overlay"></div>
+<!-- Страница таймлайна -->
+<div id="timelineScreen" class="hidden">
+    <div class="relative flex min-h-screen w-full flex-col group/design-root overflow-x-hidden">
+        <div class="layout-container flex h-full grow flex-col items-center">
+            <!-- Хедер -->
+            <header class="sticky top-0 z-50 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-6 py-4 md:px-10">
+                <div class="max-w-6xl mx-auto flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="text-primary flex items-center justify-center">
+                            <span class="material-symbols-outlined text-3xl mt-[5px]" style="font-variation-settings: 'FILL' 1">auto_stories</span>
+                        </div>
+                        <h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-tight">Odyssey</h2>
+                    </div>
 
-    <div class="relative z-50 flex min-h-screen items-center justify-center px-4">
-        <div class="w-full max-w-[420px] bg-white dark:bg-slate-900 rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                    <div class="flex items-center gap-4">
+                        <span id="timelinePlayerName" class="hidden md:inline font-medium"></span>
+                        <button id="backToResultsBtn" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-bold hover:bg-primary/90 transition-colors text-sm">
+                            <span class="material-symbols-outlined">arrow_back</span>
+                            <span class="hidden sm:inline">Назад к результатам</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
 
-            <div class="p-6 text-center">
-                <div class="mx-auto mb-4 size-14 rounded-full bg-rose-100 dark:bg-rose-900/30 flex items-center justify-center">
-          <span class="material-symbols-outlined text-rose-600 dark:text-rose-400 text-3xl">
-            warning
-          </span>
+            <!-- Основной контент -->
+            <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-12">
+                <!-- Заголовок -->
+                <div class="max-w-2xl mx-auto text-center mb-16">
+                    <h1 class="text-4xl md:text-5xl font-bold mb-6 text-slate-900 dark:text-white tracking-tight">
+                        Ваш литературный путь
+                    </h1>
+                    <p class="text-lg text-slate-600 dark:text-slate-400 font-sans leading-relaxed">
+                        Исследуйте хронологию произведений, которые вы успешно расположили в правильном порядке.
+                    </p>
+
+                    <!-- Статистика -->
+                    <div class="mt-8 flex flex-wrap justify-center gap-6">
+                        <div class="bg-background-light dark:bg-slate-800 p-4 rounded-xl flex flex-col items-center">
+                            <span class="text-primary text-2xl font-bold" id="timelineAccuracy">0%</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">Точность</span>
+                        </div>
+                        <div class="bg-background-light dark:bg-slate-800 p-4 rounded-xl flex flex-col items-center">
+                            <span class="text-primary text-2xl font-bold" id="timelineScore">0</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">Счёт</span>
+                        </div>
+                        <div class="bg-background-light dark:bg-slate-800 p-4 rounded-xl flex flex-col items-center">
+                            <span class="text-primary text-2xl font-bold" id="timelineTime">00:00</span>
+                            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1">Время</span>
+                        </div>
+                    </div>
                 </div>
 
-                <h2 class="text-xl font-bold mb-2">Сбросить прогресс?</h2>
-                <p class="text-slate-600 dark:text-slate-400 text-sm">
-                    Весь прогресс и введённое имя будут удалены.
+                <!-- Таймлайн -->
+                <div class="relative pb-20">
+                    <!-- Вертикальная линия таймлайна -->
+                    <div class="absolute left-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-primary/50 to-primary/20 -translate-x-1/2 hidden md:block"></div>
+
+                    <!-- Контейнер для элементов таймлайна -->
+                    <div id="timelineItems" class="space-y-20">
+                        <!-- Элементы будут генерироваться через JS -->
+                    </div>
+                </div>
+
+                <!-- Блок с рекомендациями -->
+                <div class="mt-20 bg-primary/5 dark:bg-primary/10 rounded-3xl p-8 md:p-12 border border-primary/20">
+                    <div class="flex flex-col md:flex-row gap-8 items-center">
+                        <div class="flex-shrink-0 bg-primary/10 dark:bg-primary/20 size-16 rounded-2xl flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary text-3xl">history_edu</span>
+                        </div>
+
+                        <div class="flex-1">
+                            <h3 class="text-2xl font-bold mb-4 text-slate-900 dark:text-white">Ваши литературные предпочтения</h3>
+                            <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                                На основе ваших ответов мы определили интерес к классическим произведениям различных эпох.
+                                Вы показали хорошее понимание хронологии литературы и умение анализировать исторический контекст произведений.
+                            </p>
+
+                            <div class="mt-8 flex flex-wrap gap-4">
+                                <button id="playAgainFromTimelineBtn" class="px-6 py-3 bg-primary text-white rounded-xl font-bold text-sm shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all">
+                                    <span class="material-symbols-outlined align-middle mr-2">replay</span>
+                                    Пройти квиз снова
+                                </button>
+                                <button id="shareResultsBtn" class="px-6 py-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 rounded-xl font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-all">
+                                    <span class="material-symbols-outlined align-middle mr-2">share</span>
+                                    Поделиться результатами
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Футер -->
+            <footer class="border-t border-slate-200 dark:border-slate-800 py-8 bg-white dark:bg-slate-900 mt-12">
+                <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div class="flex items-center gap-3">
+                        <div class="text-primary flex items-center justify-center">
+                            <span class="material-symbols-outlined text-2xl mt-[5px]">auto_stories</span>
+                        </div>
+                        <span class="text-sm font-bold">Odyssey</span>
+                    </div>
+
+                    <p class="text-xs text-slate-500 dark:text-slate-400 text-center">
+                        "Книги — корабли мысли, странствующие по волнам времени и бережно несущие свой драгоценный груз от поколения к поколению"
+                    </p>
+                </div>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка рестарта -->
+<div id="restartModal" class="fixed inset-0 z-50 hidden">
+    <div class="fixed inset-0 bg-background-dark/40 dark:bg-black/60 backdrop-blur-[2px]"></div>
+
+    <div class="relative z-50 flex min-h-screen items-center justify-center px-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-xl shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800">
+            <div class="p-8 text-center">
+                <!-- Иконка -->
+                <div class="w-16 h-16 bg-red-50 dark:bg-red-900/20 text-red-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <span class="material-symbols-outlined !text-3xl">restart_alt</span>
+                </div>
+
+                <h2 class="text-[#0d141b] dark:text-white text-2xl font-bold leading-tight mb-3">
+                    Сбросить квиз?
+                </h2>
+
+                <p class="text-slate-500 dark:text-slate-400 text-sm leading-relaxed mb-8">
+                    Весь прогресс и введённое имя будут удалены. Вы уверены, что хотите начать сначала?
                 </p>
-            </div>
 
-            <div class="flex gap-2 p-4 bg-slate-50 dark:bg-slate-800">
-                <button
-                        id="cancelRestartBtn"
-                        class="flex-1 h-12 rounded-lg border border-slate-300 dark:border-slate-600 font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition"
-                >
-                    Отмена
-                </button>
+                <!-- Кнопки -->
+                <div class="flex flex-col gap-3">
+                    <button id="confirmRestartBtn"
+                            class="w-full flex items-center justify-center h-12 rounded-lg bg-red-50 dark:bg-red-900/10 border-2 border-red-500 text-red-600 dark:text-red-400 font-bold hover:bg-red-100 dark:hover:bg-red-900/20 transition-all">
+                        <span class="material-symbols-outlined mr-2">delete_forever</span>
+                        Да, сбросить
+                    </button>
 
-                <button
-                        id="confirmRestartBtn"
-                        class="flex-1 h-12 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold transition"
-                >
-                    Сбросить
-                </button>
+                    <button id="cancelRestartBtn"
+                            class="w-full flex items-center justify-center h-12 rounded-lg bg-primary text-white font-bold hover:brightness-110 transition-all shadow-md shadow-primary/20">
+                        Продолжить игру
+                    </button>
+                </div>
             </div>
         </div>
     </div>

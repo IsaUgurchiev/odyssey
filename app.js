@@ -5,12 +5,18 @@ let checked = false;
 let totalScore = 0;
 let currentStreak = 0;
 let username = "";
+let startTime = null;
+let totalTime = 0;
+let timerInterval = null;
+let totalCorrectAnswers = 0;
+let totalQuestions = 0;
 
 // Элементы DOM
 const entryScreen = document.getElementById('entryScreen');
 const quizScreen = document.getElementById('quizScreen');
 const resultsScreen = document.getElementById('resultsScreen');
 const finalScreen = document.getElementById('finalScreen');
+const timelineScreen = document.getElementById('timelineScreen');
 
 const usernameInput = document.getElementById('usernameInput');
 const startBtn = document.getElementById('startBtn');
@@ -25,12 +31,60 @@ const cardsContainer = document.getElementById('cardsContainer');
 const checkBtn = document.getElementById('checkBtn');
 const nextRoundBtn = document.getElementById('nextRoundBtn');
 const playAgainBtn = document.getElementById('playAgainBtn');
+const viewTimelineBtn = document.getElementById('viewTimelineBtn');
 
 const restartBtn = document.getElementById('restartBtn');
 const restartModal = document.getElementById('restartModal');
 const cancelRestartBtn = document.getElementById('cancelRestartBtn');
 const confirmRestartBtn = document.getElementById('confirmRestartBtn');
 
+// Элементы для таймлайна
+const backToResultsBtn = document.getElementById('backToResultsBtn');
+const timelinePlayerName = document.getElementById('timelinePlayerName');
+const timelineAccuracy = document.getElementById('timelineAccuracy');
+const timelineScore = document.getElementById('timelineScore');
+const timelineTime = document.getElementById('timelineTime');
+const timelineItems = document.getElementById('timelineItems');
+const playAgainFromTimelineBtn = document.getElementById('playAgainFromTimelineBtn');
+const shareResultsBtn = document.getElementById('shareResultsBtn');
+const shareResultsBtnFinal = document.getElementById('shareResultsBtnFinal');
+
+// Элементы для таймера и статистики
+const streakDisplay = document.getElementById('streakDisplay');
+const timerDisplay = document.getElementById('timerDisplay');
+const finalAccuracy = document.getElementById('finalAccuracy');
+const finalTime = document.getElementById('finalTime');
+
+// Форматирование времени
+function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+// Запуск таймера
+function startTimer() {
+    startTime = Date.now();
+    clearInterval(timerInterval);
+    timerInterval = setInterval(updateTimer, 1000);
+}
+
+// Обновление таймера
+function updateTimer() {
+    if (!startTime) return;
+
+    const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
+    totalTime = elapsedSeconds;
+
+    if (timerDisplay) {
+        timerDisplay.textContent = formatTime(elapsedSeconds);
+    }
+}
+
+// Остановка таймера
+function stopTimer() {
+    clearInterval(timerInterval);
+}
 
 // Инициализация
 function init() {
@@ -51,6 +105,8 @@ function showEntryScreen() {
     quizScreen.classList.add('hidden');
     resultsScreen.classList.add('hidden');
     finalScreen.classList.add('hidden');
+    timelineScreen.classList.add('hidden');
+    stopTimer();
     usernameInput.focus();
 }
 
@@ -59,6 +115,19 @@ function startQuiz() {
     entryScreen.classList.add('hidden');
     quizScreen.classList.remove('hidden');
     playerNameHeader.textContent = username;
+
+    // Сбрасываем статистику
+    totalCorrectAnswers = 0;
+    totalQuestions = rounds.reduce((sum, round) => sum + round.works.length, 0);
+
+    // Обновляем отображение страйка
+    if (streakDisplay) {
+        streakDisplay.textContent = currentStreak;
+    }
+
+    // Запускаем таймер
+    startTimer();
+
     loadRound(currentRound);
 }
 
@@ -73,6 +142,11 @@ function loadRound(roundIndex) {
     currentRoundDisplay.textContent = roundIndex + 1;
     scoreDisplay.textContent = totalScore;
     roundTitle.textContent = rounds[roundIndex].title;
+
+    // Обновляем отображение страйка
+    if (streakDisplay) {
+        streakDisplay.textContent = currentStreak;
+    }
 
     // Рассчитать прогресс
     const totalWorks = rounds.reduce((sum, round) => sum + round.works.length, 0);
@@ -162,6 +236,9 @@ function checkAnswer() {
         userAnswers.push({ work, isCorrect });
     });
 
+    // Обновляем общее количество правильных ответов
+    totalCorrectAnswers += correctCount;
+
     // Рассчитать баллы за этот раунд
     const pointsPerAnswer = 5 + currentStreak;
     const roundScore = correctCount * pointsPerAnswer;
@@ -247,21 +324,218 @@ function nextRound() {
 
 // Показать финальный экран
 function showFinalScreen() {
+    stopTimer();
     quizScreen.classList.add('hidden');
     resultsScreen.classList.add('hidden');
+    timelineScreen.classList.add('hidden');
     finalScreen.classList.remove('hidden');
 
     document.getElementById('finalPlayerNameHeader').textContent = username;
     document.getElementById('finalCongrats').textContent = `Отличная работа, ${username}!`;
     document.getElementById('finalScoreDisplay').textContent = totalScore;
+
+    // Получаем случайную цитату
+    const randomQuote = getRandomQuote();
+
+    // Обновляем цитату на странице через ID
+    const quoteTextElement = document.getElementById('finalQuoteText');
+    const quoteAuthorElement = document.getElementById('finalQuoteAuthor');
+
+    if (quoteTextElement) {
+        quoteTextElement.textContent = `"${randomQuote.text}"`;
+    }
+
+    if (quoteAuthorElement) {
+        quoteAuthorElement.textContent = `— ${randomQuote.author}`;
+    }
+
+    // Обновляем статистику
+    updateFinalStats();
+}
+
+// Обновить статистику на финальном экране
+function updateFinalStats() {
+    // Вычисляем точность
+    const accuracy = totalQuestions > 0 ? Math.round((totalCorrectAnswers / totalQuestions) * 100) : 0;
+
+    // Обновляем элементы
+    if (finalAccuracy) {
+        finalAccuracy.textContent = accuracy + '%';
+    }
+
+    if (finalTime) {
+        finalTime.textContent = formatTime(totalTime);
+    }
+}
+
+// Показать страницу таймлайна
+function showTimeline() {
+    finalScreen.classList.add('hidden');
+    timelineScreen.classList.remove('hidden');
+
+    // Обновляем данные
+    timelinePlayerName.textContent = username;
+    timelineScore.textContent = totalScore;
+    timelineTime.textContent = formatTime(totalTime);
+
+    // Рассчитываем точность
+    const accuracy = totalQuestions > 0 ? Math.round((totalCorrectAnswers / totalQuestions) * 100) : 0;
+    timelineAccuracy.textContent = accuracy + '%';
+
+    // Генерируем элементы таймлайна
+    generateTimelineItems();
+}
+
+// Генерация элементов таймлайна
+function generateTimelineItems() {
+    timelineItems.innerHTML = '';
+
+    // Собираем все произведения из всех раундов
+    let allWorks = [];
+    rounds.forEach(round => {
+        // Берем произведения в правильном порядке (отсортированные по году)
+        const sortedWorks = [...round.works].sort((a, b) => a.sortYear - b.sortYear);
+        allWorks = allWorks.concat(sortedWorks);
+    });
+
+    // Убираем дубликаты (если произведение встречается в нескольких раундах)
+    const uniqueWorks = [];
+    const seenTitles = new Set();
+
+    allWorks.forEach(work => {
+        if (!seenTitles.has(work.title)) {
+            seenTitles.add(work.title);
+            uniqueWorks.push(work);
+        }
+    });
+
+    // Сортируем все уникальные произведения по году
+    uniqueWorks.sort((a, b) => a.sortYear - b.sortYear);
+
+    // Генерируем элементы таймлайна
+    uniqueWorks.forEach((work, index) => {
+        const isLeft = index % 2 === 0;
+
+        const timelineItem = document.createElement('div');
+        timelineItem.className = `relative flex flex-col md:flex-row items-center justify-center gap-8 md:gap-0`;
+
+        timelineItem.innerHTML = `
+            <!-- Левая сторона (для десктопа) -->
+            <div class="w-full md:w-5/12 text-right ${isLeft ? '' : 'md:hidden'}">
+                <div class="pr-12">
+                    <span class="text-primary font-bold text-xl block mb-1">${work.sortYear}</span>
+                    <h4 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">${work.title}</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${work.author}</p>
+                </div>
+            </div>
+            
+            <!-- Точка на таймлайне -->
+            <div class="absolute left-1/2 -translate-x-1/2 z-10 hidden md:flex items-center justify-center">
+                <div class="size-5 bg-white dark:bg-slate-800 border-4 border-primary rounded-full shadow-sm"></div>
+            </div>
+            
+            <!-- Правая сторона (для десктопа) -->
+            <div class="w-full md:w-5/12 ${isLeft ? 'md:pl-12' : 'md:pr-12'}">
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 hover:border-primary/30 transition-all">
+                    <div class="flex ${isLeft ? '' : 'flex-row-reverse'} gap-5">
+                        <!-- Изображение книги -->
+                        <div class="w-28 h-40 flex-shrink-0 bg-slate-100 dark:bg-slate-700 rounded-xl shadow-sm overflow-hidden">
+                            <img src="${work.image}" alt="${work.title}" class="w-full h-full object-cover" 
+                                 onerror="this.onerror=null; this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23f1f5f9%22/><text x=%2250%22 y=%2255%22 font-family=%22Arial%22 font-size=%2214%22 text-anchor=%22middle%22 fill=%2294a3b8%22>📚</text></svg>'">
+                        </div>
+                        
+                        <!-- Информация о книге -->
+                        <div class="flex-1 ${isLeft ? '' : 'text-right'}">
+                            <div class="flex flex-col h-full ${isLeft ? '' : 'items-end'}">
+                                <div class="mb-auto">
+                                    <!-- Для мобильных -->
+                                    <div class="md:hidden flex ${isLeft ? '' : 'flex-row-reverse'} justify-between items-start mb-2">
+                                        <span class="text-primary font-bold">${work.sortYear}</span>
+                                    </div>
+                                    <h4 class="text-lg font-bold mb-1 md:hidden text-slate-900 dark:text-white">${work.title}</h4>
+                                    
+                                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">${work.author}</span>
+                                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 italic">
+                                        "${work.title}"
+                                    </p>
+                                </div>
+                                
+                                <!-- Теги -->
+                                <div class="mt-4 flex items-center gap-2 ${isLeft ? '' : 'flex-row-reverse'}">
+                                    <span class="px-3 py-1 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase">
+                                        ${work.genre || 'Классика'}
+                                    </span>
+                                    <span class="px-3 py-1 bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 text-[10px] font-bold rounded-full uppercase">
+                                        Изучено
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Правая сторона (только для десктопа, когда элемент справа) -->
+            <div class="w-full md:w-5/12 text-left ${isLeft ? 'hidden' : ''}">
+                <div class="pl-12">
+                    <span class="text-primary font-bold text-xl block mb-1">${work.sortYear}</span>
+                    <h4 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">${work.title}</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${work.author}</p>
+                </div>
+            </div>
+        `;
+
+        timelineItems.appendChild(timelineItem);
+    });
 }
 
 // Начать заново
 function playAgain() {
+    // Скрываем все экраны
+    quizScreen.classList.add('hidden');
+    resultsScreen.classList.add('hidden');
+    finalScreen.classList.add('hidden');
+    timelineScreen.classList.add('hidden');
+
+    // Сбрасываем состояние
     currentRound = 0;
     totalScore = 0;
     currentStreak = 0;
-    loadRound(currentRound);
+    startTime = null;
+    totalTime = 0;
+    totalCorrectAnswers = 0;
+    totalQuestions = 0;
+
+    // Показываем экран входа
+    entryScreen.classList.remove('hidden');
+
+    // Сбрасываем поля входа
+    usernameInput.value = '';
+    usernameInput.focus();
+}
+
+// Функция для кнопки "Поделиться"
+function shareResults() {
+    const accuracy = totalQuestions > 0 ? Math.round((totalCorrectAnswers / totalQuestions) * 100) : 0;
+    const shareText = `Я только что прошёл квиз "Хронология литературы" с результатом ${totalScore} баллов и точностью ${accuracy}%! 🎯\n\nПроверьте свои знания классики!`;
+
+    if (navigator.share) {
+        navigator.share({
+            title: 'Хронология литературы - Мои результаты',
+            text: shareText,
+            url: window.location.href,
+        });
+    } else {
+        // Копирование в буфер обмена
+        navigator.clipboard.writeText(shareText)
+            .then(() => alert('Результаты скопированы в буфер обмена! 📋\n\n' + shareText))
+            .catch(() => alert('Не удалось поделиться результатами. Скопируйте текст вручную:\n\n' + shareText));
+    }
+}
+
+function getRandomQuote() {
+    const randomIndex = Math.floor(Math.random() * literaryQuotes.length);
+    return literaryQuotes[randomIndex];
 }
 
 // События
@@ -284,6 +558,13 @@ checkBtn.addEventListener('click', checkAnswer);
 restartBtn.addEventListener('click', restart);
 nextRoundBtn.addEventListener('click', nextRound);
 playAgainBtn.addEventListener('click', playAgain);
+viewTimelineBtn.addEventListener('click', showTimeline);
+backToResultsBtn.addEventListener('click', () => {
+    timelineScreen.classList.add('hidden');
+    finalScreen.classList.remove('hidden');
+});
+
+playAgainFromTimelineBtn.addEventListener('click', playAgain);
 
 cancelRestartBtn.addEventListener('click', () => {
     restartModal.classList.add('hidden');
@@ -296,10 +577,24 @@ confirmRestartBtn.addEventListener('click', () => {
     totalScore = 0;
     currentStreak = 0;
     username = "";
+    startTime = null;
+    totalTime = 0;
+    totalCorrectAnswers = 0;
+    totalQuestions = 0;
+    stopTimer();
 
     restartModal.classList.add('hidden');
     showEntryScreen();
 });
+
+// Добавляем обработчики для кнопок поделиться
+if (shareResultsBtn) {
+    shareResultsBtn.addEventListener('click', shareResults);
+}
+
+if (shareResultsBtnFinal) {
+    shareResultsBtnFinal.addEventListener('click', shareResults);
+}
 
 // Запуск
 init();
