@@ -393,12 +393,11 @@ function generateTimelineItems() {
     // Собираем все произведения из всех раундов
     let allWorks = [];
     rounds.forEach(round => {
-        // Берем произведения в правильном порядке (отсортированные по году)
         const sortedWorks = [...round.works].sort((a, b) => a.sortYear - b.sortYear);
         allWorks = allWorks.concat(sortedWorks);
     });
 
-    // Убираем дубликаты (если произведение встречается в нескольких раундах)
+    // Убираем дубликаты
     const uniqueWorks = [];
     const seenTitles = new Set();
 
@@ -409,32 +408,47 @@ function generateTimelineItems() {
         }
     });
 
-    // Сортируем все уникальные произведения по году
+    // Сортируем по году
     uniqueWorks.sort((a, b) => a.sortYear - b.sortYear);
 
-    // Генерируем элементы таймлайна
+    // Генерируем элементы
     uniqueWorks.forEach((work, index) => {
         const isLeft = index % 2 === 0;
 
         const timelineItem = document.createElement('div');
         timelineItem.className = `relative flex flex-col md:flex-row items-center justify-center gap-8 md:gap-0`;
 
-        timelineItem.innerHTML = `
-            <!-- Левая сторона (для десктопа) -->
-            <div class="w-full md:w-5/12 text-right ${isLeft ? '' : 'md:hidden'}">
+        // Десктоп: левая информация для четных элементов
+        const desktopLeftInfo = isLeft ? `
+            <div class="w-full md:w-5/12 text-right hidden md:block">
                 <div class="pr-12">
                     <span class="text-primary font-bold text-xl block mb-1">${work.sortYear}</span>
                     <h4 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">${work.title}</h4>
                     <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${work.author}</p>
                 </div>
             </div>
+        ` : '';
+
+        // Десктоп: правая информация для нечетных элементов
+        const desktopRightInfo = !isLeft ? `
+            <div class="w-full md:w-5/12 text-left hidden md:block">
+                <div class="pl-12">
+                    <span class="text-primary font-bold text-xl block mb-1">${work.sortYear}</span>
+                    <h4 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">${work.title}</h4>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${work.author}</p>
+                </div>
+            </div>
+        ` : '';
+
+        timelineItem.innerHTML = `
+            ${desktopLeftInfo}
             
             <!-- Точка на таймлайне -->
             <div class="absolute left-1/2 -translate-x-1/2 z-10 hidden md:flex items-center justify-center">
                 <div class="size-5 bg-white dark:bg-slate-800 border-4 border-primary rounded-full shadow-sm"></div>
             </div>
             
-            <!-- Правая сторона (для десктопа) -->
+            <!-- Карточка (всегда видна) -->
             <div class="w-full md:w-5/12 ${isLeft ? 'md:pl-12' : 'md:pr-12'}">
                 <div class="bg-white dark:bg-slate-800 p-6 rounded-3xl shadow-sm border border-slate-200 dark:border-slate-700 hover:border-primary/30 transition-all">
                     <div class="flex ${isLeft ? '' : 'flex-row-reverse'} gap-5">
@@ -448,15 +462,13 @@ function generateTimelineItems() {
                         <div class="flex-1 ${isLeft ? '' : 'text-right'}">
                             <div class="flex flex-col h-full ${isLeft ? '' : 'items-end'}">
                                 <div class="mb-auto">
-                                    <!-- Для мобильных -->
-                                    <div class="md:hidden flex ${isLeft ? '' : 'flex-row-reverse'} justify-between items-start mb-2">
-                                        <span class="text-primary font-bold">${work.sortYear}</span>
+                                    <div class="flex ${isLeft ? '' : 'flex-row-reverse'} justify-between items-start mb-2">
+                                        <span class="text-primary font-bold text-lg">${work.sortYear}</span>
                                     </div>
-                                    <h4 class="text-lg font-bold mb-1 md:hidden text-slate-900 dark:text-white">${work.title}</h4>
-                                    
-                                    <span class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider block mb-2">${work.author}</span>
-                                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-3 italic">
-                                        "${work.title}"
+                                    <h4 class="text-xl font-bold mb-1 text-slate-900 dark:text-white">${work.title}</h4>
+                                    <span class="text-sm text-slate-600 dark:text-slate-400 block mb-2">${work.author}</span>
+                                    <p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed hidden md:block">
+                                        Произведение ${work.sortYear} года
                                     </p>
                                 </div>
                                 
@@ -475,14 +487,7 @@ function generateTimelineItems() {
                 </div>
             </div>
             
-            <!-- Правая сторона (только для десктопа, когда элемент справа) -->
-            <div class="w-full md:w-5/12 text-left ${isLeft ? 'hidden' : ''}">
-                <div class="pl-12">
-                    <span class="text-primary font-bold text-xl block mb-1">${work.sortYear}</span>
-                    <h4 class="text-2xl font-bold mb-2 text-slate-900 dark:text-white">${work.title}</h4>
-                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${work.author}</p>
-                </div>
-            </div>
+            ${desktopRightInfo}
         `;
 
         timelineItems.appendChild(timelineItem);
